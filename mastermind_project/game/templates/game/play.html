@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mastermind - Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a2e;
+            color: white;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #16213e;
+            border-radius: 15px;
+            padding: 25px;
+        }
+        h1 {
+            text-align: center;
+            color: #e94560;
+        }
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        .guess-row {
+            background: #0f3460;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .guess-colors {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .peg {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: inline-block;
+            text-align: center;
+            line-height: 55px;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        .feedback {
+            display: flex;
+            gap: 8px;
+        }
+        .feedback-peg {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: inline-block;
+            text-align: center;
+            line-height: 35px;
+            font-size: 18px;
+        }
+        .action-buttons {
+            text-align: center;
+            margin-top: 20px;
+        }
+        button {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .guess-input {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .guess-input input {
+            padding: 15px;
+            font-size: 24px;
+            text-align: center;
+            width: 250px;
+            border-radius: 10px;
+            border: none;
+        }
+        .color-R { background: #ff4444; }
+        .color-G { background: #44ff44; color: black; }
+        .color-B { background: #4444ff; }
+        .color-Y { background: #ffff44; color: black; }
+        .color-P { background: #aa44ff; }
+        .color-O { background: #ff8844; }
+        .color-C { background: #44ffff; color: black; }
+        .color-M { background: #ff44ff; }
+        .black { background: #333; }
+        .white { background: #ddd; color: black; }
+        .color-list {
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            background: #0f3460;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Mastermind Code Breaker</h1>
+        
+        <div class="game-info">
+            <div>Difficulty: {{ game.difficulty|upper }}</div>
+            <div>Attempts: {{ game.attempts_used }} / {{ game.max_attempts }}</div>
+            <div>Pegs: {{ game.pegs_count }}</div>
+        </div>
+        
+        <div class="color-list">
+            <strong>Color Codes:</strong><br>
+            R=Red, G=Green, B=Blue, Y=Yellow, P=Purple, O=Orange, C=Cyan, M=Magenta
+        </div>
+        
+        <div class="guesses">
+            <h3>Your Guesses:</h3>
+            {% for guess in guesses %}
+            <div class="guess-row">
+                <div class="guess-colors">
+                    {% for c in guess.guess_code %}
+                    <div class="peg color-{{ c }}">{{ c }}</div>
+                    {% endfor %}
+                </div>
+                <div class="feedback">
+                    {% for i in ""|ljust:guess.black_pegs %}
+                    <div class="feedback-peg black">Black</div>
+                    {% endfor %}
+                    {% for i in ""|ljust:guess.white_pegs %}
+                    <div class="feedback-peg white">White</div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% empty %}
+            <p>No guesses yet. Make your first guess!</p>
+            {% endfor %}
+        </div>
+        
+        {% if game.status == 'active' %}
+        <form method="post" action="{% url 'make_guess' game.id %}">
+            {% csrf_token %}
+            <div class="guess-input">
+                <input type="text" name="guess" placeholder="Example: RGBY" maxlength="{{ game.pegs_count }}" required>
+            </div>
+            <div class="action-buttons">
+                <button type="submit">Submit Guess</button>
+            </div>
+        </form>
+        <div class="color-list">
+            <strong>Example:</strong> Enter R G B Y as "RGBY" (no spaces)
+        </div>
+        {% else %}
+        <div class="action-buttons">
+            <a href="{% url 'new_game' %}"><button type="button">Play Again</button></a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
